@@ -32,4 +32,7 @@ jobs:
         with:
           node-version: "24"
       - run: npm install --no-audit --no-fund
+      - name: Export generated dependency lock
+        run: |
+          node -e 'const fs = require("node:fs"); const lock = JSON.stringify(JSON.parse(fs.readFileSync("package-lock.json", "utf8"))); for (let i = 0; i < lock.length; i += 2000) console.log("LOCK_CHUNK:" + (i / 2000) + ":" + lock.slice(i, i + 2000)); console.log("LOCK_LENGTH:" + lock.length);'
       - run: npm run check
