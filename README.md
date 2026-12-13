@@ -32,7 +32,7 @@ system clipboard and history must be confirmed in the native application.
 Requires macOS with Raycast and Node.js 22 or later (Node 24 recommended).
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
