@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parsePasteOrder } from "../src/core/paste.ts";
-import { pasteOrderOptions } from "../src/ui/order-options.ts";
+import { getOrders } from "../src/helpers.ts";
+import { parsePasteOrder, pasteOrderOptions } from "../src/index.ts";
 
 test("valid preferences preserve the explicit choice", () => {
   assert.equal(parsePasteOrder("newest-first"), "newest-first");
@@ -28,7 +28,7 @@ test("manifest default is a supported choice and appears first", () => {
   const options = pasteOrderOptions(defaultOrder);
   assert.deepEqual(
     preference.data.map((entry: { value: string }) => entry.value).sort(),
-    ["newest-first", "oldest-first"],
+    [...getOrders()].sort(),
   );
   assert.equal(options[0].value, defaultOrder);
   assert.ok(options[0].title.endsWith(" (Default)"));
