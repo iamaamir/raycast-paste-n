@@ -5,12 +5,8 @@ export type ClipboardPort = Readonly<{
 
 export type PasteOrder = "newest-first" | "oldest-first";
 
-export function parsePasteOrder(value: unknown): PasteOrder {
-  if (value === "newest-first" || value === "oldest-first") {
-    return value;
-  }
-
-  throw new Error("Invalid paste order preference");
+export function parsePasteOrder(value: unknown): PasteOrder | undefined {
+  return value === "newest-first" || value === "oldest-first" ? value : undefined;
 }
 
 type ReadFailure = Readonly<{ ok: false; reason: "unavailable" | "read-failed" }>;
@@ -22,12 +18,16 @@ export type PasteResult =
 
 type PreparedPaste = Readonly<{ ok: true; text: string }> | ReadFailure;
 
+const MIN_PASTE_COUNT = 2;
+
 function validLimit(max: number): boolean {
-  return Number.isSafeInteger(max) && max >= 2;
+  return Number.isSafeInteger(max) && max >= MIN_PASTE_COUNT;
 }
 
 export function countsFor(max: number): number[] {
-  return validLimit(max) ? Array.from({ length: max - 1 }, (_, index) => index + 2) : [];
+  return validLimit(max)
+    ? Array.from({ length: max - MIN_PASTE_COUNT + 1 }, (_, index) => index + MIN_PASTE_COUNT)
+    : [];
 }
 
 export function composeText(newestFirst: readonly string[], order: PasteOrder): string {
@@ -62,7 +62,7 @@ export async function pasteLast(
   clipboard: ClipboardPort,
   order: PasteOrder,
 ): Promise<PasteResult> {
-  if (!validLimit(max) || !Number.isSafeInteger(count) || count < 2 || count > max) {
+  if (!validLimit(max) || !Number.isSafeInteger(count) || count < MIN_PASTE_COUNT || count > max) {
     return { ok: false, reason: "invalid-count" };
   }
 

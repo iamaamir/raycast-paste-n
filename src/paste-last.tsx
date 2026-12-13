@@ -4,6 +4,7 @@ import {
   getPreferenceValues,
   Icon,
   List,
+  openExtensionPreferences,
   showToast,
   Toast,
 } from "@raycast/api";
@@ -23,7 +24,7 @@ const failureMessages: Record<Extract<PasteResult, { ok: false }>["reason"], str
 
 export default function PasteLast() {
   const [defaultOrder] = useState(() =>
-    parsePasteOrder(getPreferenceValues<{ pasteOrder: string }>().pasteOrder),
+    parsePasteOrder(getPreferenceValues<Preferences.PasteLast>().pasteOrder),
   );
   const [order, setOrder] = useState(defaultOrder);
   // A synchronous guard prevents duplicate effects before React renders the loading state.
@@ -31,7 +32,7 @@ export default function PasteLast() {
   const [isLoading, setIsLoading] = useState(false);
 
   async function handlePaste(count: number) {
-    if (inFlight.current) return;
+    if (order === undefined || inFlight.current) return;
 
     inFlight.current = true;
     setIsLoading(true);
@@ -49,6 +50,22 @@ export default function PasteLast() {
       inFlight.current = false;
       setIsLoading(false);
     }
+  }
+
+  if (defaultOrder === undefined || order === undefined) {
+    return (
+      <List>
+        <List.EmptyView
+          title="Invalid Paste Order"
+          description="Select a valid default paste order in extension settings, then reopen the command."
+          actions={
+            <ActionPanel>
+              <Action title="Open Extension Preferences" onAction={openExtensionPreferences} />
+            </ActionPanel>
+          }
+        />
+      </List>
+    );
   }
 
   return (
