@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { composeText, countsFor } from "../src/helpers.ts";
-import { createPaste } from "../src/index.ts";
-import type { ClipboardPort } from "../src/types.ts";
+import { createPaste, type ClipboardPort } from "../src/index.ts";
 
 function fixture(items: readonly (string | undefined)[]) {
   const reads: number[] = [];
@@ -21,7 +20,8 @@ function fixture(items: readonly (string | undefined)[]) {
 
 test("counts follow the configured API limit", () => {
   assert.deepEqual(countsFor(6), [2, 3, 4, 5, 6]);
-  assert.deepEqual(countsFor(8), [2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(countsFor(2), [2]);
+  assert.deepEqual(countsFor(7), []);
 });
 
 test("the configured operation exposes exactly its supported counts", async () => {
@@ -41,6 +41,16 @@ test("the configured operation exposes exactly its supported counts", async () =
 test("the default operation uses the Raycast history limit", () => {
   const { clipboard } = fixture([]);
   assert.deepEqual(createPaste(clipboard).counts, [2, 3, 4, 5, 6]);
+});
+
+test("the operation and its count list cannot be modified", () => {
+  const { clipboard } = fixture([]);
+  const operation = createPaste(clipboard);
+  assert.equal(Reflect.set(operation.counts, 0, 99), false);
+  assert.equal(Reflect.set(operation.counts, "length", 0), false);
+  assert.equal(Reflect.set(operation, "counts", []), false);
+  assert.equal(Reflect.set(operation, "pasteLast", () => Promise.resolve({ ok: true })), false);
+  assert.deepEqual(operation.counts, [2, 3, 4, 5, 6]);
 });
 
 test("compose preserves whitespace, multiline text, duplicates and Unicode", () => {
@@ -90,9 +100,11 @@ for (const count of [2, 3, 4, 5, 6]) {
 
 test("invalid limits and counts cause no clipboard operations", async () => {
   const { clipboard, reads, pastes } = fixture([]);
-  for (const limit of [0, 1, -1, 2.5, NaN, Infinity]) {
+  for (const limit of [0, 1, -1, 2.5, NaN, Infinity, 7, 8, 2 ** 32 + 1, Number.MAX_SAFE_INTEGER]) {
+    const operation = createPaste(clipboard, limit);
     assert.deepEqual(countsFor(limit), []);
-    assert.deepEqual(await createPaste(clipboard, limit).pasteLast(2, "newest-first"), {
+    assert.deepEqual(operation.counts, []);
+    assert.deepEqual(await operation.pasteLast(2, "newest-first"), {
       ok: false,
       reason: "invalid-count",
     });
@@ -144,7 +156,7 @@ test("a failed paste is reported without retry", async () => {
   assert.deepEqual(pastes, ["newest\noldest"]);
 });
 
-test("all reads must finish before paste, regardless of completion order", async () => {
+test("all reads must finish before paste when newest completes first", async () => {
   let resolveOldest: (text: string) => void = () => assert.fail("reader not started");
   const oldest = new Promise<string>((resolve) => {
     resolveOldest = resolve;
@@ -161,6 +173,42 @@ test("all reads must finish before paste, regardless of completion order", async
   resolveOldest("oldest");
   assert.deepEqual(await pending, { ok: true });
   assert.deepEqual(pastes, ["newest\noldest"]);
+});
+
+test("oldest can complete first without changing the paste order", async () => {
+  let finishNewest: (text: string) => void = () => assert.fail("reader not started");
+  const newest = new Promise<string>((resolve) => {
+    finishNewest = resolve;
+  });
+  const pastes: string[] = [];
+  const clipboard: ClipboardPort = {
+    readText: (offset) => (offset === 0 ? newest : Promise.resolve("oldest")),
+    async pasteText(text) {
+      pastes.push(text);
+    },
+  };
+  const pending = createPaste(clipboard).pasteLast(2, "newest-first");
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  assert.deepEqual(pastes, []);
+  finishNewest("newest");
+  assert.deepEqual(await pending, { ok: true });
+  assert.deepEqual(pastes, ["newest\noldest"]);
+});
+
+test("read failure takes precedence over a missing entry in either offset order", async () => {
+  for (const rejectedOffset of [0, 1]) {
+    const { clipboard, pastes } = fixture([]);
+    const failing: ClipboardPort = {
+      ...clipboard,
+      readText: (offset) =>
+        offset === rejectedOffset ? Promise.reject(new Error("private")) : Promise.resolve(undefined),
+    };
+    assert.deepEqual(await createPaste(failing).pasteLast(2, "oldest-first"), {
+      ok: false,
+      reason: "read-failed",
+    });
+    assert.deepEqual(pastes, []);
+  }
 });
 
 test("a rejected read does not release the operation while another read is pending", async () => {

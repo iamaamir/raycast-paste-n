@@ -1,4 +1,7 @@
+import type { PasteFailureReason } from "./types.ts";
+
 export const MIN_PASTE_COUNT = 2;
+// The Raycast Clipboard API supports offsets 0–5.
 export const MAX_HISTORY_ITEMS = 6;
 export const ITEM_SEPARATOR = "\n";
 
@@ -19,4 +22,4 @@ export const FAILURE_MESSAGES = {
   unavailable: "Not enough text items. Check Clipboard History or select fewer items.",
   "read-failed": "Check that Clipboard History is enabled, then try again.",
   "paste-failed": "Check the active application's paste permissions, then try again.",
-} as const;
+} as const satisfies Readonly<Record<PasteFailureReason, string>>;

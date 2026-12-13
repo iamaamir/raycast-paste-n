@@ -1,3 +1,5 @@
+import type { PasteOrder } from "./constants.ts";
+
 export type ClipboardPort = Readonly<{
   readText: (offset: number) => Promise<string | undefined>;
   pasteText: (text: string) => Promise<void>;
@@ -10,4 +12,13 @@ export type PasteResult =
   | ReadFailure
   | Readonly<{ ok: false; reason: "invalid-count" | "paste-failed" }>;
 
+export type PasteFailureReason = Extract<PasteResult, { ok: false }>["reason"];
+
+export type TextRead = PromiseSettledResult<string | undefined>;
+
 export type PreparedPaste = Readonly<{ ok: true; text: string }> | ReadFailure;
+
+export type PasteOperation = Readonly<{
+  counts: readonly number[];
+  pasteLast: (count: number, order: PasteOrder) => Promise<PasteResult>;
+}>;

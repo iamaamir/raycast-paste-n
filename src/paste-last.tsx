@@ -11,8 +11,7 @@ import {
 } from "@raycast/api";
 import { useRef, useState } from "react";
 import { FAILURE_MESSAGES } from "./constants";
-import { parsePasteOrder, pasteOrderOptions } from "./helpers";
-import { createPaste } from "./index";
+import { createPaste, parsePasteOrder, pasteOrderOptions } from "./index";
 
 const { counts, pasteLast } = createPaste({
   readText: (offset) => Clipboard.readText({ offset }),
