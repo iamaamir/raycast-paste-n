@@ -15,7 +15,7 @@ export function countsFor(max: number): number[] {
 }
 
 export function composeText(newestFirst: readonly string[]): string {
-  return [...newestFirst].reverse().join("\n");
+  return newestFirst.join("\n");
 }
 
 export async function pasteLast(

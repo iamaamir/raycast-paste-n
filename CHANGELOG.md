@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Paste entries in Raycast Clipboard History display order (newest first).
+
 ## 0.1.0
 
 - Paste the last 2–6 text entries in one action.
