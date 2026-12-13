@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { composeText, countsFor, pasteLast, type ClipboardPort } from "../src/core/paste.ts";
+import {
+  composeText,
+  countsFor,
+  pasteLast,
+  resolvePasteOrder,
+  type ClipboardPort,
+} from "../src/core/paste.ts";
 
 function fixture(items: readonly (string | undefined)[]) {
   const reads: number[] = [];
@@ -43,6 +49,36 @@ test("the first visible entry is pasted before the second", async () => {
   assert.deepEqual(await pasteLast(2, 6, clipboard), { ok: true });
   assert.deepEqual(pastes, ["top entry\nsecond entry\nwith a line break"]);
 });
+
+test("order preference resolves to newest first unless oldest first is selected", () => {
+  assert.equal(resolvePasteOrder("oldest-first"), "oldest-first");
+  for (const value of [undefined, null, "", "newest-first", "invalid"]) {
+    assert.equal(resolvePasteOrder(value), "newest-first");
+  }
+});
+
+test("oldest first preserves text and does not mutate the input", () => {
+  const items = ["  newest  ", "重复\ntext", "", "重复\ntext"];
+  assert.equal(composeText(items, "oldest-first"), "重复\ntext\n\n重复\ntext\n  newest  ");
+  assert.deepEqual(items, ["  newest  ", "重复\ntext", "", "重复\ntext"]);
+});
+
+const oldestFirstExamples = [
+  "5\n6",
+  "4\n5\n6",
+  "3\n4\n5\n6",
+  "2\n3\n4\n5\n6",
+  "1\n2\n3\n4\n5\n6",
+];
+
+for (const count of countsFor(6)) {
+  test(`pastes the selected ${count} items oldest first in one operation`, async () => {
+    const { clipboard, reads, pastes } = fixture(["6", "5", "4", "3", "2", "1"]);
+    assert.deepEqual(await pasteLast(count, 6, clipboard, "oldest-first"), { ok: true });
+    assert.deepEqual(reads, Array.from({ length: count }, (_, offset) => offset));
+    assert.deepEqual(pastes, [oldestFirstExamples[count - 2]]);
+  });
+}
 
 test("invalid counts cause no clipboard operations", async () => {
   const { clipboard, reads, pastes } = fixture([]);

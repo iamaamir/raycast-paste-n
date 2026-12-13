@@ -1,6 +1,14 @@
-import { Action, ActionPanel, Icon, List, showToast, Toast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  getPreferenceValues,
+  Icon,
+  List,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import { useRef, useState } from "react";
-import { countsFor, pasteLast, type PasteResult } from "./core/paste";
+import { countsFor, pasteLast, resolvePasteOrder, type PasteResult } from "./core/paste";
 import { clipboard, MAX_HISTORY_ITEMS } from "./raycast/clipboard";
 
 const counts = countsFor(MAX_HISTORY_ITEMS);
@@ -23,7 +31,8 @@ export default function PasteLast() {
     setIsLoading(true);
 
     try {
-      const result = await pasteLast(count, MAX_HISTORY_ITEMS, clipboard);
+      const order = resolvePasteOrder(getPreferenceValues<{ pasteOrder?: string }>().pasteOrder);
+      const result = await pasteLast(count, MAX_HISTORY_ITEMS, clipboard, order);
       if (!result.ok) {
         await showToast({
           style: Toast.Style.Failure,
