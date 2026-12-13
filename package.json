@@ -57,15 +57,15 @@
       "description": "Choose the order selected when the command opens.",
       "type": "dropdown",
       "required": false,
-      "default": "newest-first",
+      "default": "oldest-first",
       "data": [
-        {
-          "title": "Newest First",
-          "value": "newest-first"
-        },
         {
           "title": "Oldest First",
           "value": "oldest-first"
+        },
+        {
+          "title": "Newest First",
+          "value": "newest-first"
         }
       ]
     }

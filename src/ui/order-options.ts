@@ -1,4 +1,4 @@
-import type { PasteOrder } from "./paste.ts";
+import type { PasteOrder } from "../core/paste.ts";
 
 export function pasteOrderOptions(defaultOrder: PasteOrder): {
   value: PasteOrder;

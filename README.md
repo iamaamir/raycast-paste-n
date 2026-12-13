@@ -10,8 +10,8 @@ Paste the last 2–6 clipboard text items directly into the active application w
 
 Choose **Default Paste Order** in Raycast Settings → Extensions → Paste N:
 
-- **Newest First** (default): follows Clipboard History display order.
-- **Oldest First**: follows chronological copy order among the selected items.
+- **Oldest First** (default): follows chronological copy order among the selected items.
+- **Newest First**: follows Clipboard History display order.
 
 The command opens with the saved default selected and listed first, marked `(Default)`.
 Use the search bar dropdown (⌘ P) to override the order for the current command only.
@@ -40,8 +40,9 @@ Unit tests use Node's built-in test runner; they do not require Raycast.
 
 ## Design
 
-- `src/core/paste.ts`: pure text composition, count validation and clipboard orchestration
-  through a small injected port.
+- `src/core/paste.ts`: validates counts and prepares text with pure functions. An injected
+  clipboard port performs reads and one paste. Every read settles before the operation ends.
+- `src/ui/order-options.ts`: pure dropdown labels and default-first ordering.
 - `src/raycast/clipboard.ts`: native API adapter and the documented history limit.
 - `src/paste-last.tsx`: native searchable List and primary paste action.
 
@@ -49,6 +50,7 @@ The API supports offsets 0–5. The UI and core use the adapter's limit rather t
 duplicating it. If the API expands, update the limit after validating the new offsets.
 
 There is no external runtime service, telemetry, clipboard cache, or background polling.
+The domain uses explicit result variants; failed reads cannot produce a paste payload.
 Clipboard history reads are not transactional; avoid copying other content while pasting.
 
 ## Native acceptance checklist
