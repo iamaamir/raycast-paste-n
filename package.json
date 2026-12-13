@@ -47,7 +47,7 @@
     "fix-lint": "ray lint --fix",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "check": "npm run build && npm run typecheck && npm run lint && npm test",
     "publish": "ray publish"
   },
   "preferences": [

@@ -36,9 +36,11 @@ npm ci
 npm run dev
 ```
 
-Run `npm run check` for type checking, Raycast lint, unit tests and the production build.
+Run `npm run check` for the production build, generated preference types, type checking,
+Raycast lint and unit tests.
 Unit tests use Node's built-in test runner; they do not require Raycast.
 Preference contract tests are separate from clipboard behavior tests.
+The build generates Raycast's preference types before type checking a clean checkout.
 
 ## Design
 
@@ -62,7 +64,7 @@ Clipboard history reads are not transactional; avoid copying other content while
 - [ ] Confirm a hotkey opens the command and typing a number selects its row.
 - [ ] Compare system clipboard and Raycast history before and after paste.
 - [ ] Test insufficient history, non-text entries and disabled Clipboard History.
-- [ ] Test rapid Return presses and failure recovery.
+- [ ] Test rapid Return presses and failure recovery, including invalid preference recovery.
 - [ ] Check the interface in light and dark appearance and a second destination app.
 
 ## References
