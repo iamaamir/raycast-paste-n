@@ -8,9 +8,18 @@ Paste the last 2–6 clipboard text items directly into the active application w
 2. Open **Paste Last N Items** (assign a hotkey or alias such as `pn` in Raycast settings).
 3. Type a number or select a count and press Return.
 
-Text is pasted newest first, in Raycast Clipboard History display order, with a newline
-between items. Original whitespace, duplicate entries and line breaks are preserved. If any selected item has no text representation,
-the entire operation stops with an error; it does not skip entries.
+Choose **Default Paste Order** in Raycast Settings → Extensions → Paste N:
+
+- **Newest First** (default): follows Clipboard History display order.
+- **Oldest First**: follows chronological copy order among the selected items.
+
+The command opens with the saved default selected and listed first, marked `(Default)`.
+Use the search bar dropdown (⌘ P) to override the order for the current command only.
+Opening the command again restores the saved preference.
+
+A newline separates items. Original whitespace, duplicate entries and line breaks are
+preserved. If any selected item has no text representation, the entire operation stops
+with an error; it does not skip entries.
 
 The extension calls Raycast's Clipboard.paste API once and never calls Clipboard.copy,
 writes to a history database, or stores clipboard contents. Raycast controls any
@@ -44,7 +53,8 @@ Clipboard history reads are not transactional; avoid copying other content while
 
 ## Native acceptance checklist
 
-- [ ] Copy six distinct text items; paste 2 and 6 into TextEdit and verify newest-first order.
+- [ ] Copy six distinct text items; paste 2 and 6 into TextEdit and verify both paste order preferences.
+- [ ] Set each default, verify the dropdown order and label, override it, and reopen the command.
 - [ ] Confirm a hotkey opens the command and typing a number selects its row.
 - [ ] Compare system clipboard and Raycast history before and after paste.
 - [ ] Test insufficient history, non-text entries and disabled Clipboard History.

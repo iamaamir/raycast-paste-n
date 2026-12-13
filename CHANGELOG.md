@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a default paste order preference and a temporary command-level order override.
+
 - Paste entries in Raycast Clipboard History display order (newest first).
 
 ## 0.1.0

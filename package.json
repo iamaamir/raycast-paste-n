@@ -24,7 +24,7 @@
     {
       "name": "paste-last",
       "title": "Paste Last N Items",
-      "description": "Choose how many recent clipboard text items to paste in history display order.",
+      "description": "Choose how many recent clipboard text items to paste in your preferred order.",
       "mode": "view"
     }
   ],
@@ -49,5 +49,25 @@
     "test": "node --experimental-strip-types --test tests/paste.test.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "publish": "ray publish"
-  }
+  },
+  "preferences": [
+    {
+      "name": "pasteOrder",
+      "title": "Default Paste Order",
+      "description": "Choose the order selected when the command opens.",
+      "type": "dropdown",
+      "required": false,
+      "default": "newest-first",
+      "data": [
+        {
+          "title": "Newest First",
+          "value": "newest-first"
+        },
+        {
+          "title": "Oldest First",
+          "value": "oldest-first"
+        }
+      ]
+    }
+  ]
 }
