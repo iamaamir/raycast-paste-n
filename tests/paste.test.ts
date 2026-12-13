@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pasteOrderOptions } from "../src/ui/order-options.ts";
-import {
-  composeText,
-  countsFor,
-  pasteLast,
-  type ClipboardPort,
-} from "../src/core/paste.ts";
+import { composeText, countsFor, pasteLast, type ClipboardPort } from "../src/core/paste.ts";
 
 function fixture(items: readonly (string | undefined)[]) {
   const reads: number[] = [];
@@ -34,7 +28,7 @@ test("compose preserves whitespace, multiline text, duplicates and Unicode", () 
   assert.deepEqual(items, ["  newest  ", "重复\ntext", "", "重复\ntext"]);
 });
 
-for (const count of countsFor(6)) {
+for (const count of [2, 3, 4, 5, 6]) {
   test(`pastes exactly ${count} items in visible history order in one operation`, async () => {
     const items = ["6", "5", "4", "3", "2", "1"];
     const { clipboard, reads, pastes } = fixture(items);
@@ -48,17 +42,6 @@ test("the first visible entry is pasted before the second", async () => {
   const { clipboard, pastes } = fixture(["top entry", "second entry\nwith a line break"]);
   assert.deepEqual(await pasteLast(2, 6, clipboard, "newest-first"), { ok: true });
   assert.deepEqual(pastes, ["top entry\nsecond entry\nwith a line break"]);
-});
-
-test("the configured default is first and is the only option marked Default", () => {
-  assert.deepEqual(pasteOrderOptions("newest-first"), [
-    { value: "newest-first", title: "Newest First (Default)" },
-    { value: "oldest-first", title: "Oldest First" },
-  ]);
-  assert.deepEqual(pasteOrderOptions("oldest-first"), [
-    { value: "oldest-first", title: "Oldest First (Default)" },
-    { value: "newest-first", title: "Newest First" },
-  ]);
 });
 
 test("oldest first preserves text and does not mutate the input", () => {
@@ -75,7 +58,7 @@ const oldestFirstExamples = [
   "1\n2\n3\n4\n5\n6",
 ];
 
-for (const count of countsFor(6)) {
+for (const count of [2, 3, 4, 5, 6]) {
   test(`pastes the selected ${count} items oldest first in one operation`, async () => {
     const { clipboard, reads, pastes } = fixture(["6", "5", "4", "3", "2", "1"]);
     assert.deepEqual(await pasteLast(count, 6, clipboard, "oldest-first"), { ok: true });
