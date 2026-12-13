@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { composeText, countsFor, pasteLast, type ClipboardPort } from "../src/core/paste.ts";
+import { composeText, countsFor } from "../src/helpers.ts";
+import { createPaste } from "../src/index.ts";
+import type { ClipboardPort } from "../src/types.ts";
 
 function fixture(items: readonly (string | undefined)[]) {
   const reads: number[] = [];
@@ -22,6 +24,25 @@ test("counts follow the configured API limit", () => {
   assert.deepEqual(countsFor(8), [2, 3, 4, 5, 6, 7, 8]);
 });
 
+test("the configured operation exposes exactly its supported counts", async () => {
+  const { clipboard, reads, pastes } = fixture(["3", "2", "1"]);
+  const operation = createPaste(clipboard, 3);
+  assert.deepEqual(operation.counts, [2, 3]);
+  assert.deepEqual(await operation.pasteLast(4, "newest-first"), {
+    ok: false,
+    reason: "invalid-count",
+  });
+  assert.deepEqual(reads, []);
+  assert.deepEqual(pastes, []);
+  assert.deepEqual(await operation.pasteLast(3, "oldest-first"), { ok: true });
+  assert.deepEqual(pastes, ["1\n2\n3"]);
+});
+
+test("the default operation uses the Raycast history limit", () => {
+  const { clipboard } = fixture([]);
+  assert.deepEqual(createPaste(clipboard).counts, [2, 3, 4, 5, 6]);
+});
+
 test("compose preserves whitespace, multiline text, duplicates and Unicode", () => {
   const items = ["  newest  ", "重复\ntext", "", "重复\ntext"];
   assert.equal(composeText(items, "newest-first"), "  newest  \n重复\ntext\n\n重复\ntext");
@@ -32,7 +53,7 @@ for (const count of [2, 3, 4, 5, 6]) {
   test(`pastes exactly ${count} items in visible history order in one operation`, async () => {
     const items = ["6", "5", "4", "3", "2", "1"];
     const { clipboard, reads, pastes } = fixture(items);
-    assert.deepEqual(await pasteLast(count, 6, clipboard, "newest-first"), { ok: true });
+    assert.deepEqual(await createPaste(clipboard, 6).pasteLast(count, "newest-first"), { ok: true });
     assert.deepEqual(reads, Array.from({ length: count }, (_, offset) => offset));
     assert.deepEqual(pastes, [items.slice(0, count).join("\n")]);
   });
@@ -40,7 +61,7 @@ for (const count of [2, 3, 4, 5, 6]) {
 
 test("the first visible entry is pasted before the second", async () => {
   const { clipboard, pastes } = fixture(["top entry", "second entry\nwith a line break"]);
-  assert.deepEqual(await pasteLast(2, 6, clipboard, "newest-first"), { ok: true });
+  assert.deepEqual(await createPaste(clipboard, 6).pasteLast(2, "newest-first"), { ok: true });
   assert.deepEqual(pastes, ["top entry\nsecond entry\nwith a line break"]);
 });
 
@@ -61,7 +82,7 @@ const oldestFirstExamples = [
 for (const count of [2, 3, 4, 5, 6]) {
   test(`pastes the selected ${count} items oldest first in one operation`, async () => {
     const { clipboard, reads, pastes } = fixture(["6", "5", "4", "3", "2", "1"]);
-    assert.deepEqual(await pasteLast(count, 6, clipboard, "oldest-first"), { ok: true });
+    assert.deepEqual(await createPaste(clipboard, 6).pasteLast(count, "oldest-first"), { ok: true });
     assert.deepEqual(reads, Array.from({ length: count }, (_, offset) => offset));
     assert.deepEqual(pastes, [oldestFirstExamples[count - 2]]);
   });
@@ -71,7 +92,7 @@ test("invalid limits and counts cause no clipboard operations", async () => {
   const { clipboard, reads, pastes } = fixture([]);
   for (const limit of [0, 1, -1, 2.5, NaN, Infinity]) {
     assert.deepEqual(countsFor(limit), []);
-    assert.deepEqual(await pasteLast(2, limit, clipboard, "newest-first"), {
+    assert.deepEqual(await createPaste(clipboard, limit).pasteLast(2, "newest-first"), {
       ok: false,
       reason: "invalid-count",
     });
@@ -83,7 +104,7 @@ test("invalid limits and counts cause no clipboard operations", async () => {
 test("invalid counts cause no clipboard operations", async () => {
   const { clipboard, reads, pastes } = fixture([]);
   for (const count of [0, 1, 7, -1, 2.5, NaN, Infinity]) {
-    assert.deepEqual(await pasteLast(count, 6, clipboard, "newest-first"), {
+    assert.deepEqual(await createPaste(clipboard, 6).pasteLast(count, "newest-first"), {
       ok: false,
       reason: "invalid-count",
     });
@@ -94,7 +115,7 @@ test("invalid counts cause no clipboard operations", async () => {
 
 test("a missing or non-text entry prevents partial paste", async () => {
   const { clipboard, pastes } = fixture(["newest", undefined, "oldest"]);
-  assert.deepEqual(await pasteLast(3, 6, clipboard, "newest-first"), { ok: false, reason: "unavailable" });
+  assert.deepEqual(await createPaste(clipboard, 6).pasteLast(3, "newest-first"), { ok: false, reason: "unavailable" });
   assert.deepEqual(pastes, []);
 });
 
@@ -106,7 +127,7 @@ test("a read failure prevents paste and does not expose clipboard data", async (
       throw new Error("private data");
     },
   };
-  assert.deepEqual(await pasteLast(2, 6, failing, "newest-first"), { ok: false, reason: "read-failed" });
+  assert.deepEqual(await createPaste(failing, 6).pasteLast(2, "newest-first"), { ok: false, reason: "read-failed" });
   assert.deepEqual(pastes, []);
 });
 
@@ -119,7 +140,7 @@ test("a failed paste is reported without retry", async () => {
       throw new Error("private data");
     },
   };
-  assert.deepEqual(await pasteLast(2, 6, failing, "newest-first"), { ok: false, reason: "paste-failed" });
+  assert.deepEqual(await createPaste(failing, 6).pasteLast(2, "newest-first"), { ok: false, reason: "paste-failed" });
   assert.deepEqual(pastes, ["newest\noldest"]);
 });
 
@@ -135,7 +156,7 @@ test("all reads must finish before paste, regardless of completion order", async
       pastes.push(text);
     },
   };
-  const pending = pasteLast(2, 6, clipboard, "newest-first");
+  const pending = createPaste(clipboard, 6).pasteLast(2, "newest-first");
   assert.deepEqual(pastes, []);
   resolveOldest("oldest");
   assert.deepEqual(await pending, { ok: true });
@@ -152,7 +173,7 @@ test("a rejected read does not release the operation while another read is pendi
     ...clipboard,
     readText: (offset) => (offset === 0 ? Promise.reject(new Error("private")) : delayed),
   };
-  const pending = pasteLast(2, 6, failing, "newest-first");
+  const pending = createPaste(failing, 6).pasteLast(2, "newest-first");
   let settled = false;
   void pending.then(() => {
     settled = true;
@@ -177,7 +198,7 @@ test("a synchronous read throw is contained and every selected read is attempted
       return Promise.resolve("oldest");
     },
   };
-  assert.deepEqual(await pasteLast(2, 6, failing, "oldest-first"), {
+  assert.deepEqual(await createPaste(failing, 6).pasteLast(2, "oldest-first"), {
     ok: false,
     reason: "read-failed",
   });

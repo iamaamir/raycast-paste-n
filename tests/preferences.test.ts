@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { parsePasteOrder } from "../src/core/paste.ts";
-import { pasteOrderOptions } from "../src/ui/order-options.ts";
+import { parsePasteOrder, pasteOrderOptions } from "../src/helpers.ts";
 
 test("valid preferences preserve the explicit choice", () => {
   assert.equal(parsePasteOrder("newest-first"), "newest-first");

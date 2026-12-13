@@ -1,6 +1,7 @@
 import {
   Action,
   ActionPanel,
+  Clipboard,
   getPreferenceValues,
   Icon,
   List,
@@ -9,18 +10,14 @@ import {
   Toast,
 } from "@raycast/api";
 import { useRef, useState } from "react";
-import { countsFor, pasteLast, parsePasteOrder, type PasteResult } from "./core/paste";
-import { clipboard, MAX_HISTORY_ITEMS } from "./raycast/clipboard";
-import { pasteOrderOptions } from "./ui/order-options";
+import { FAILURE_MESSAGES } from "./constants";
+import { parsePasteOrder, pasteOrderOptions } from "./helpers";
+import { createPaste } from "./index";
 
-const counts = countsFor(MAX_HISTORY_ITEMS);
-
-const failureMessages: Record<Extract<PasteResult, { ok: false }>["reason"], string> = {
-  "invalid-count": "Select a supported number of items.",
-  unavailable: "Not enough text items. Check Clipboard History or select fewer items.",
-  "read-failed": "Check that Clipboard History is enabled, then try again.",
-  "paste-failed": "Check the active application's paste permissions, then try again.",
-};
+const { counts, pasteLast } = createPaste({
+  readText: (offset) => Clipboard.readText({ offset }),
+  pasteText: (text) => Clipboard.paste(text),
+});
 
 export default function PasteLast() {
   const [defaultOrder] = useState(() =>
@@ -38,12 +35,12 @@ export default function PasteLast() {
     setIsLoading(true);
 
     try {
-      const result = await pasteLast(count, MAX_HISTORY_ITEMS, clipboard, order);
+      const result = await pasteLast(count, order);
       if (!result.ok) {
         await showToast({
           style: Toast.Style.Failure,
           title: "Could Not Paste",
-          message: failureMessages[result.reason],
+          message: FAILURE_MESSAGES[result.reason],
         });
       }
     } finally {

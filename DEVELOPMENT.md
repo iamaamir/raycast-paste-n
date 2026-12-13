@@ -15,11 +15,17 @@ Run `npm run check` to build the extension, check types, run Raycast lint and ru
 
 ## Architecture
 
-- `src/core/` — Clipboard processing.
-- `src/ui/` — UI helpers.
-- `src/raycast/` — Raycast API integration.
-- `src/paste-last.tsx` — Command interface.
+Start with `src/index.ts`.
+
+- `src/index.ts` — Paste workflow.
+- `src/paste-last.tsx` — Raycast command and API integration.
+- `src/constants.ts` — Shared constants.
+- `src/helpers.ts` — Pure functions.
+- `src/types.ts` — Data contracts.
 - `tests/` — Automated tests.
+
+Use no more than two parameters per function. Bind shared dependencies once.
+Use collection methods when they improve readability.
 
 ## Clipboard behavior
 
