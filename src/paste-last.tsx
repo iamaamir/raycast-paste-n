@@ -1,4 +1,12 @@
-import { Action, ActionPanel, getPreferenceValues, Icon, List, showToast, Toast } from "@raycast/api";
+import {
+  Action,
+  ActionPanel,
+  getPreferenceValues,
+  Icon,
+  List,
+  showToast,
+  Toast,
+} from "@raycast/api";
 import { useRef, useState } from "react";
 import { pasteOrderOptions } from "./core/order-options";
 import { countsFor, pasteLast, resolvePasteOrder, type PasteResult } from "./core/paste";
