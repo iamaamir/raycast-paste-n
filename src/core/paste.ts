@@ -6,7 +6,7 @@ export type ClipboardPort = Readonly<{
 export type PasteOrder = "newest-first" | "oldest-first";
 
 export function resolvePasteOrder(value: unknown): PasteOrder {
-  return value === "oldest-first" ? "oldest-first" : "newest-first";
+  return value === "newest-first" ? "newest-first" : "oldest-first";
 }
 
 type ReadFailure = Readonly<{ ok: false; reason: "unavailable" | "read-failed" }>;

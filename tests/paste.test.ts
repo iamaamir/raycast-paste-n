@@ -51,10 +51,11 @@ test("the first visible entry is pasted before the second", async () => {
   assert.deepEqual(pastes, ["top entry\nsecond entry\nwith a line break"]);
 });
 
-test("order preference resolves to newest first unless oldest first is selected", () => {
+test("order preference defaults to oldest first and preserves explicit choices", () => {
+  assert.equal(resolvePasteOrder("newest-first"), "newest-first");
   assert.equal(resolvePasteOrder("oldest-first"), "oldest-first");
-  for (const value of [undefined, null, "", "newest-first", "invalid"]) {
-    assert.equal(resolvePasteOrder(value), "newest-first");
+  for (const value of [undefined, null, "", "invalid"]) {
+    assert.equal(resolvePasteOrder(value), "oldest-first");
   }
 });
 

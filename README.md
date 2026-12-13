@@ -10,8 +10,8 @@ Paste the last 2–6 clipboard text items directly into the active application w
 
 Choose **Default Paste Order** in Raycast Settings → Extensions → Paste N:
 
-- **Newest First** (default): follows Clipboard History display order.
-- **Oldest First**: follows chronological copy order among the selected items.
+- **Oldest First** (default): follows chronological copy order among the selected items.
+- **Newest First**: follows Clipboard History display order.
 
 The command opens with the saved default selected and listed first, marked `(Default)`.
 Use the search bar dropdown (⌘ P) to override the order for the current command only.
