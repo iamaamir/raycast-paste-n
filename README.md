@@ -10,10 +10,11 @@ Paste the last 2–6 clipboard text items directly into the active application w
 
 Choose **Default Paste Order** in Raycast Settings → Extensions → Paste N:
 
-- **Oldest First** (default): follows chronological copy order among the selected items.
+- **Oldest First**: follows chronological copy order among the selected items.
 - **Newest First**: follows Clipboard History display order.
 
 The command opens with the saved default selected and listed first, marked `(Default)`.
+Raycast supplies the initial default from the extension manifest (`package.json`).
 Use the search bar dropdown (⌘ P) to override the order for the current command only.
 Opening the command again restores the saved preference.
 
@@ -37,6 +38,7 @@ npm run dev
 
 Run `npm run check` for type checking, Raycast lint, unit tests and the production build.
 Unit tests use Node's built-in test runner; they do not require Raycast.
+Preference contract tests are separate from clipboard behavior tests.
 
 ## Design
 
