@@ -48,7 +48,11 @@ export default function PasteLast() {
           title={`Paste Last ${count} Items`}
           actions={
             <ActionPanel>
-              <Action title="Paste Items" icon={Icon.Clipboard} onAction={() => handlePaste(count)} />
+              <Action
+                title="Paste Items"
+                icon={Icon.Clipboard}
+                onAction={() => handlePaste(count)}
+              />
             </ActionPanel>
           }
         />
