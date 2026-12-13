@@ -24,7 +24,7 @@
     {
       "name": "paste-last",
       "title": "Paste Last N Items",
-      "description": "Choose how many recent clipboard text items to paste in copy order.",
+      "description": "Choose how many recent clipboard text items to paste in history display order.",
       "mode": "view"
     }
   ],

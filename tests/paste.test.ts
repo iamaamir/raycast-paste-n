@@ -24,19 +24,25 @@ test("counts follow the configured API limit", () => {
 
 test("compose preserves whitespace, multiline text, duplicates and Unicode", () => {
   const items = ["  newest  ", "重复\ntext", "", "重复\ntext"];
-  assert.equal(composeText(items), "重复\ntext\n\n重复\ntext\n  newest  ");
+  assert.equal(composeText(items), "  newest  \n重复\ntext\n\n重复\ntext");
   assert.deepEqual(items, ["  newest  ", "重复\ntext", "", "重复\ntext"]);
 });
 
 for (const count of countsFor(6)) {
-  test(`pastes exactly ${count} items in copy order in one operation`, async () => {
+  test(`pastes exactly ${count} items in visible history order in one operation`, async () => {
     const items = ["6", "5", "4", "3", "2", "1"];
     const { clipboard, reads, pastes } = fixture(items);
     assert.deepEqual(await pasteLast(count, 6, clipboard), { ok: true });
     assert.deepEqual(reads, Array.from({ length: count }, (_, offset) => offset));
-    assert.deepEqual(pastes, [items.slice(0, count).reverse().join("\n")]);
+    assert.deepEqual(pastes, [items.slice(0, count).join("\n")]);
   });
 }
+
+test("the first visible entry is pasted before the second", async () => {
+  const { clipboard, pastes } = fixture(["top entry", "second entry\nwith a line break"]);
+  assert.deepEqual(await pasteLast(2, 6, clipboard), { ok: true });
+  assert.deepEqual(pastes, ["top entry\nsecond entry\nwith a line break"]);
+});
 
 test("invalid counts cause no clipboard operations", async () => {
   const { clipboard, reads, pastes } = fixture([]);
@@ -78,7 +84,7 @@ test("a failed paste is reported without retry", async () => {
     },
   };
   assert.deepEqual(await pasteLast(2, 6, failing), { ok: false, reason: "paste-failed" });
-  assert.deepEqual(pastes, ["oldest\nnewest"]);
+  assert.deepEqual(pastes, ["newest\noldest"]);
 });
 
 test("all reads must finish before paste, regardless of completion order", async () => {
@@ -97,5 +103,5 @@ test("all reads must finish before paste, regardless of completion order", async
   assert.deepEqual(pastes, []);
   resolveOldest("oldest");
   assert.deepEqual(await pending, { ok: true });
-  assert.deepEqual(pastes, ["oldest\nnewest"]);
+  assert.deepEqual(pastes, ["newest\noldest"]);
 });
