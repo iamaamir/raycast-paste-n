@@ -53,8 +53,8 @@
   "preferences": [
     {
       "name": "pasteOrder",
-      "title": "Paste Order",
-      "description": "Choose the order of the selected clipboard history items.",
+      "title": "Default Paste Order",
+      "description": "Choose the order selected when the command opens.",
       "type": "dropdown",
       "required": false,
       "default": "newest-first",

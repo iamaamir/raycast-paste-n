@@ -1,13 +1,6 @@
-import {
-  Action,
-  ActionPanel,
-  getPreferenceValues,
-  Icon,
-  List,
-  showToast,
-  Toast,
-} from "@raycast/api";
+import { Action, ActionPanel, getPreferenceValues, Icon, List, showToast, Toast } from "@raycast/api";
 import { useRef, useState } from "react";
+import { pasteOrderOptions } from "./core/order-options";
 import { countsFor, pasteLast, resolvePasteOrder, type PasteResult } from "./core/paste";
 import { clipboard, MAX_HISTORY_ITEMS } from "./raycast/clipboard";
 
@@ -21,6 +14,10 @@ const failureMessages: Record<Extract<PasteResult, { ok: false }>["reason"], str
 };
 
 export default function PasteLast() {
+  const [defaultOrder] = useState(() =>
+    resolvePasteOrder(getPreferenceValues<{ pasteOrder?: string }>().pasteOrder),
+  );
+  const [order, setOrder] = useState(defaultOrder);
   const inFlight = useRef(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -31,7 +28,6 @@ export default function PasteLast() {
     setIsLoading(true);
 
     try {
-      const order = resolvePasteOrder(getPreferenceValues<{ pasteOrder?: string }>().pasteOrder);
       const result = await pasteLast(count, MAX_HISTORY_ITEMS, clipboard, order);
       if (!result.ok) {
         await showToast({
@@ -47,7 +43,22 @@ export default function PasteLast() {
   }
 
   return (
-    <List searchBarPlaceholder="Type the number of items" isLoading={isLoading}>
+    <List
+      searchBarPlaceholder="Type the number of items"
+      isLoading={isLoading}
+      searchBarAccessory={
+        <List.Dropdown
+          tooltip="Paste Order"
+          value={order}
+          onChange={(value) => setOrder(resolvePasteOrder(value))}
+          storeValue={false}
+        >
+          {pasteOrderOptions(defaultOrder).map(({ value, title }) => (
+            <List.Dropdown.Item key={value} value={value} title={title} />
+          ))}
+        </List.Dropdown>
+      }
+    >
       <List.EmptyView title="No Matching Count" description="Choose a supported number of items." />
       {counts.map((count) => (
         <List.Item

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { pasteOrderOptions } from "../src/core/order-options.ts";
 import {
   composeText,
   countsFor,
@@ -55,6 +56,17 @@ test("order preference resolves to newest first unless oldest first is selected"
   for (const value of [undefined, null, "", "newest-first", "invalid"]) {
     assert.equal(resolvePasteOrder(value), "newest-first");
   }
+});
+
+test("the configured default is first and is the only option marked Default", () => {
+  assert.deepEqual(pasteOrderOptions("newest-first"), [
+    { value: "newest-first", title: "Newest First (Default)" },
+    { value: "oldest-first", title: "Oldest First" },
+  ]);
+  assert.deepEqual(pasteOrderOptions("oldest-first"), [
+    { value: "oldest-first", title: "Oldest First (Default)" },
+    { value: "newest-first", title: "Newest First" },
+  ]);
 });
 
 test("oldest first preserves text and does not mutate the input", () => {
