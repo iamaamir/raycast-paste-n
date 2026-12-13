@@ -25,7 +25,7 @@ Press `⌘ P` to change the order for the current command.
 
 ## Constraints
 
-- Raycast only supports six clipboard history items.
+- The Raycast Clipboard API provides access to the six most recent clipboard history items.
 - Clipboard history can change during a paste operation.
 
 [Development guide](DEVELOPMENT.md)
