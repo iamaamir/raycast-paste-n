@@ -8,7 +8,7 @@ import {
   Toast,
 } from "@raycast/api";
 import { useRef, useState } from "react";
-import { countsFor, pasteLast, resolvePasteOrder, type PasteResult } from "./core/paste";
+import { countsFor, pasteLast, parsePasteOrder, type PasteResult } from "./core/paste";
 import { clipboard, MAX_HISTORY_ITEMS } from "./raycast/clipboard";
 import { pasteOrderOptions } from "./ui/order-options";
 
@@ -23,7 +23,7 @@ const failureMessages: Record<Extract<PasteResult, { ok: false }>["reason"], str
 
 export default function PasteLast() {
   const [defaultOrder] = useState(() =>
-    resolvePasteOrder(getPreferenceValues<{ pasteOrder?: string }>().pasteOrder),
+    parsePasteOrder(getPreferenceValues<{ pasteOrder: string }>().pasteOrder),
   );
   const [order, setOrder] = useState(defaultOrder);
   // A synchronous guard prevents duplicate effects before React renders the loading state.
@@ -59,7 +59,7 @@ export default function PasteLast() {
         <List.Dropdown
           tooltip="Paste Order"
           value={order}
-          onChange={(value) => setOrder(resolvePasteOrder(value))}
+          onChange={(value) => setOrder(parsePasteOrder(value))}
           storeValue={false}
         >
           {pasteOrderOptions(defaultOrder).map(({ value, title }) => (

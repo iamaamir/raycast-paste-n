@@ -5,7 +5,6 @@ import {
   composeText,
   countsFor,
   pasteLast,
-  resolvePasteOrder,
   type ClipboardPort,
 } from "../src/core/paste.ts";
 
@@ -49,14 +48,6 @@ test("the first visible entry is pasted before the second", async () => {
   const { clipboard, pastes } = fixture(["top entry", "second entry\nwith a line break"]);
   assert.deepEqual(await pasteLast(2, 6, clipboard, "newest-first"), { ok: true });
   assert.deepEqual(pastes, ["top entry\nsecond entry\nwith a line break"]);
-});
-
-test("order preference defaults to oldest first and preserves explicit choices", () => {
-  assert.equal(resolvePasteOrder("newest-first"), "newest-first");
-  assert.equal(resolvePasteOrder("oldest-first"), "oldest-first");
-  for (const value of [undefined, null, "", "invalid"]) {
-    assert.equal(resolvePasteOrder(value), "oldest-first");
-  }
 });
 
 test("the configured default is first and is the only option marked Default", () => {

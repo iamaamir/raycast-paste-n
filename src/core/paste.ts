@@ -5,8 +5,12 @@ export type ClipboardPort = Readonly<{
 
 export type PasteOrder = "newest-first" | "oldest-first";
 
-export function resolvePasteOrder(value: unknown): PasteOrder {
-  return value === "newest-first" ? "newest-first" : "oldest-first";
+export function parsePasteOrder(value: unknown): PasteOrder {
+  if (value === "newest-first" || value === "oldest-first") {
+    return value;
+  }
+
+  throw new Error("Invalid paste order preference");
 }
 
 type ReadFailure = Readonly<{ ok: false; reason: "unavailable" | "read-failed" }>;
