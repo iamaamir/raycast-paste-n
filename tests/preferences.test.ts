@@ -1,8 +1,27 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { FAILURE_MESSAGES, ORDER_TITLES, PASTE_ORDER } from "../src/constants.ts";
 import { getOrders } from "../src/helpers.ts";
 import { parsePasteOrder, pasteOrderOptions } from "../src/index.ts";
+
+function getManifestPasteOrder() {
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const preference = manifest.preferences.find(
+    (entry: { name: string }) => entry.name === "pasteOrder",
+  );
+  assert.ok(preference);
+  return preference;
+}
+
+test("shared policy constants reject runtime mutation", () => {
+  assert.equal(Reflect.set(PASTE_ORDER, "NEWEST_FIRST", "invalid"), false);
+  assert.equal(Reflect.set(ORDER_TITLES, "newest-first", "Invalid"), false);
+  assert.equal(Reflect.set(FAILURE_MESSAGES, "invalid-count", "Invalid"), false);
+  assert.equal(parsePasteOrder("newest-first"), "newest-first");
+  assert.equal(ORDER_TITLES["newest-first"], "Newest First");
+  assert.equal(FAILURE_MESSAGES["invalid-count"], "Select a supported number of items.");
+});
 
 test("valid preferences preserve the explicit choice", () => {
   assert.equal(parsePasteOrder("newest-first"), "newest-first");
@@ -16,11 +35,7 @@ test("invalid preferences do not silently select an order", () => {
 });
 
 test("manifest default is a supported choice and appears first", () => {
-  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  const preference = manifest.preferences.find(
-    (entry: { name: string }) => entry.name === "pasteOrder",
-  );
-  assert.ok(preference);
+  const preference = getManifestPasteOrder();
   assert.equal(preference.type, "dropdown");
 
   const defaultOrder = parsePasteOrder(preference.default);
@@ -46,11 +61,7 @@ test("the configured default is first and is the only option marked Default", ()
 });
 
 test("settings and command use the same order labels", () => {
-  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  const preference = manifest.preferences.find(
-    (entry: { name: string }) => entry.name === "pasteOrder",
-  );
-  assert.ok(preference);
+  const preference = getManifestPasteOrder();
   for (const option of pasteOrderOptions("newest-first")) {
     const setting = preference.data.find((entry: { value: string }) => entry.value === option.value);
     assert.ok(setting);
