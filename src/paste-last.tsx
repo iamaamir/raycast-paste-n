@@ -8,9 +8,9 @@ import {
   Toast,
 } from "@raycast/api";
 import { useRef, useState } from "react";
-import { pasteOrderOptions } from "./core/order-options";
 import { countsFor, pasteLast, resolvePasteOrder, type PasteResult } from "./core/paste";
 import { clipboard, MAX_HISTORY_ITEMS } from "./raycast/clipboard";
+import { pasteOrderOptions } from "./ui/order-options";
 
 const counts = countsFor(MAX_HISTORY_ITEMS);
 
@@ -26,6 +26,7 @@ export default function PasteLast() {
     resolvePasteOrder(getPreferenceValues<{ pasteOrder?: string }>().pasteOrder),
   );
   const [order, setOrder] = useState(defaultOrder);
+  // A synchronous guard prevents duplicate effects before React renders the loading state.
   const inFlight = useRef(false);
   const [isLoading, setIsLoading] = useState(false);
 
