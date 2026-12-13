@@ -23,4 +23,9 @@ Press `⌘ P` to change the order for the current command.
 - If an item has no text, Paste N stops without pasting.
 - Paste N does not store clipboard data or send it to external services.
 
+## Constraints
+
+- Raycast only supports six clipboard history items.
+- Clipboard history can change during a paste operation.
+
 [Development guide](DEVELOPMENT.md)
