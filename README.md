@@ -1,6 +1,6 @@
 # Paste N
 
-Paste the last 2–6 text items from Raycast Clipboard History in one action.
+Paste the N text items from Raycast Clipboard History in one action.
 
 ## Use
 
