@@ -1,5 +1,5 @@
 import { MAX_HISTORY_ITEMS, type PasteOrder } from "./constants.ts";
-import { countsFor, failure, isSupportedCount, preparePaste } from "./helpers.ts";
+import { countsFor, failure, preparePaste } from "./helpers.ts";
 import type { ClipboardPort, PasteOperation, PasteResult } from "./types.ts";
 
 export { parsePasteOrder, pasteOrderOptions } from "./helpers.ts";
@@ -7,8 +7,10 @@ export type { PasteOrder } from "./constants.ts";
 export type { ClipboardPort, PasteOperation, PasteResult } from "./types.ts";
 
 export function createPaste(clipboard: ClipboardPort, max = MAX_HISTORY_ITEMS): PasteOperation {
+  const counts = Object.freeze(countsFor(max));
+
   async function pasteLast(count: number, order: PasteOrder): Promise<PasteResult> {
-    if (!isSupportedCount(count, max)) {
+    if (!counts.includes(count)) {
       return failure("invalid-count");
     }
 
@@ -27,5 +29,5 @@ export function createPaste(clipboard: ClipboardPort, max = MAX_HISTORY_ITEMS): 
     }
   }
 
-  return Object.freeze({ counts: Object.freeze(countsFor(max)), pasteLast });
+  return Object.freeze({ counts, pasteLast });
 }

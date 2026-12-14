@@ -113,6 +113,26 @@ test("invalid limits and counts cause no clipboard operations", async () => {
   assert.deepEqual(pastes, []);
 });
 
+test("all configured count lists agree with actual paste admission", async () => {
+  for (const max of [0, 2, 3, 4, 5, 6, 7, NaN, 2 ** 32 + 1]) {
+    const { clipboard, reads, pastes } = fixture(["6", "5", "4", "3", "2", "1"]);
+    const operation = createPaste(clipboard, max);
+    const expected = Number.isInteger(max) && max >= 2 && max <= 6
+      ? [2, 3, 4, 5, 6].filter((count) => count <= max)
+      : [];
+    assert.deepEqual(operation.counts, expected);
+    for (const count of [1, 2, 3, 4, 5, 6, 7, 2.5, NaN]) {
+      const readCount = reads.length;
+      const pasteCount = pastes.length;
+      const supported = expected.includes(count);
+      const result = await operation.pasteLast(count, "newest-first");
+      assert.deepEqual(result, supported ? { ok: true } : { ok: false, reason: "invalid-count" });
+      assert.equal(reads.length - readCount, supported ? count : 0);
+      assert.equal(pastes.length - pasteCount, supported ? 1 : 0);
+    }
+  }
+});
+
 test("invalid counts cause no clipboard operations", async () => {
   const { clipboard, reads, pastes } = fixture([]);
   for (const count of [0, 1, 7, -1, 2.5, NaN, Infinity]) {

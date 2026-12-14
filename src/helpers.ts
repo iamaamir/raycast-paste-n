@@ -12,10 +12,6 @@ function isValidCount(count: number): boolean {
   return Number.isSafeInteger(count) && count >= MIN_PASTE_COUNT && count <= MAX_HISTORY_ITEMS;
 }
 
-export function isSupportedCount(count: number, max: number): boolean {
-  return isValidCount(max) && isValidCount(count) && count <= max;
-}
-
 export function countsFor(max: number): number[] {
   return isValidCount(max)
     ? Array.from({ length: max - MIN_PASTE_COUNT + 1 }, (_, index) => index + MIN_PASTE_COUNT)
