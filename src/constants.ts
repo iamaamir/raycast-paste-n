@@ -3,7 +3,7 @@ import type { PasteFailureReason } from "./types.ts";
 export const MIN_PASTE_COUNT = 2;
 // The Raycast Clipboard API supports offsets 0–5.
 export const MAX_HISTORY_ITEMS = 6;
-export const ITEM_SEPARATOR = "\n";
+export const ITEM_SEPARATOR = "";
 
 export const PASTE_ORDER = Object.freeze({
   NEWEST_FIRST: "newest-first",

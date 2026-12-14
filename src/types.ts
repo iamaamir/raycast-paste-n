@@ -18,6 +18,16 @@ export type TextRead = PromiseSettledResult<string | undefined>;
 
 export type PreparedPaste = Readonly<{ ok: true; text: string }> | ReadFailure;
 
+export type PasteFormat = Readonly<{
+  order: PasteOrder;
+  separator?: string;
+}>;
+
+export type PasteConfig = Readonly<{
+  max?: number;
+  separator?: string;
+}>;
+
 export type PasteOperation = Readonly<{
   counts: readonly number[];
   pasteLast: (count: number, order: PasteOrder) => Promise<PasteResult>;

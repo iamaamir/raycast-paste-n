@@ -1,18 +1,40 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { FAILURE_MESSAGES, ORDER_TITLES, PASTE_ORDER } from "../src/constants.ts";
+import { FAILURE_MESSAGES, ITEM_SEPARATOR, ORDER_TITLES, PASTE_ORDER } from "../src/constants.ts";
 import { getOrders } from "../src/helpers.ts";
-import { parsePasteOrder, pasteOrderOptions } from "../src/index.ts";
+import { decodeSeparator, parsePasteOrder, pasteOrderOptions } from "../src/index.ts";
 
-function getManifestPasteOrder() {
+function getManifestPreference(name: string) {
   const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   const preference = manifest.preferences.find(
-    (entry: { name: string }) => entry.name === "pasteOrder",
+    (entry: { name: string }) => entry.name === name,
   );
   assert.ok(preference);
   return preference;
 }
+
+test("separator preference is optional text with no implicit separator", () => {
+  const preference = getManifestPreference("itemSeparator");
+  assert.equal(preference.type, "textfield");
+  assert.equal(preference.required, false);
+  assert.equal(preference.default, undefined);
+  assert.equal(ITEM_SEPARATOR, "");
+});
+
+test("separator decoding preserves whitespace and supports explicit newline and backslash", () => {
+  assert.equal(decodeSeparator(undefined), ITEM_SEPARATOR);
+  assert.equal(decodeSeparator(null), ITEM_SEPARATOR);
+  assert.equal(decodeSeparator(42), ITEM_SEPARATOR);
+  assert.equal(decodeSeparator(""), "");
+  assert.equal(decodeSeparator(" "), " ");
+  assert.equal(decodeSeparator(" , "), " , ");
+  assert.equal(decodeSeparator("\\n"), "\n");
+  assert.equal(decodeSeparator("\\n\\n"), "\n\n");
+  assert.equal(decodeSeparator("\\\\n"), "\\n");
+  assert.equal(decodeSeparator("\\\\"), "\\");
+  assert.equal(decodeSeparator("\\t"), "\\t");
+});
 
 test("shared policy constants reject runtime mutation", () => {
   assert.equal(Reflect.set(PASTE_ORDER, "NEWEST_FIRST", "invalid"), false);
@@ -35,7 +57,7 @@ test("invalid preferences do not silently select an order", () => {
 });
 
 test("manifest default is a supported choice and appears first", () => {
-  const preference = getManifestPasteOrder();
+  const preference = getManifestPreference("pasteOrder");
   assert.equal(preference.type, "dropdown");
 
   const defaultOrder = parsePasteOrder(preference.default);
@@ -61,7 +83,7 @@ test("the configured default is first and is the only option marked Default", ()
 });
 
 test("settings and command use the same order labels", () => {
-  const preference = getManifestPasteOrder();
+  const preference = getManifestPreference("pasteOrder");
   for (const option of pasteOrderOptions("newest-first")) {
     const setting = preference.data.find((entry: { value: string }) => entry.value === option.value);
     assert.ok(setting);

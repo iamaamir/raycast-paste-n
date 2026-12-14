@@ -17,9 +17,16 @@ Set **Default Paste Order** in Raycast Settings → Extensions → Paste N.
 
 Press `⌘ P` to change the order for the current command.
 
+## Item separator
+
+Set **Item Separator** in Raycast Settings → Extensions → Paste N.
+
+Leave empty to join items without a separator. Enter a space, comma, or custom text.
+Use `\n` for a newline and `\\` for a literal backslash.
+Reopen the command after changing settings.
+
 ## Notes
 
-- Paste N inserts a newline between items.
 - If an item has no text, Paste N stops without pasting.
 - Paste N does not store clipboard data or send it to external services.
 
