@@ -38,8 +38,8 @@ export function pasteOrderOptions(defaultOrder: PasteOrder): {
   }));
 }
 
-export function decodeSeparator(value: unknown): string | undefined {
-  if (typeof value !== "string") return undefined;
+export function decodeSeparator(value: unknown): string {
+  if (typeof value !== "string") return ITEM_SEPARATOR;
   return value.replace(/\\[\\n]/g, (escape) => (escape === "\\n" ? "\n" : "\\"));
 }
 

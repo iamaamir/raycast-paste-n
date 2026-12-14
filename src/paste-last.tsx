@@ -11,7 +11,13 @@ import {
 } from "@raycast/api";
 import { useRef, useState } from "react";
 import { FAILURE_MESSAGES } from "./constants";
-import { createPaste, decodeSeparator, parsePasteOrder, pasteOrderOptions, type ClipboardPort } from "./index";
+import {
+  createPaste,
+  decodeSeparator,
+  parsePasteOrder,
+  pasteOrderOptions,
+  type ClipboardPort,
+} from "./index";
 
 const clipboard: ClipboardPort = Object.freeze({
   readText: (offset: number) => Clipboard.readText({ offset }),
@@ -22,12 +28,13 @@ function getPasteSettings() {
   const preferences = getPreferenceValues<Preferences.PasteLast>();
   return {
     defaultOrder: parsePasteOrder(preferences.pasteOrder),
-    operation: createPaste(clipboard, { separator: decodeSeparator(preferences.itemSeparator) }),
+    separator: decodeSeparator(preferences.itemSeparator),
   };
 }
 
 export default function PasteLast() {
-  const [{ defaultOrder, operation: { counts, pasteLast } }] = useState(getPasteSettings);
+  const [{ defaultOrder, separator }] = useState(getPasteSettings);
+  const [{ counts, pasteLast }] = useState(() => createPaste(clipboard, { separator }));
   const [order, setOrder] = useState(defaultOrder);
   // A synchronous guard prevents duplicate effects before React renders the loading state.
   const inFlight = useRef(false);

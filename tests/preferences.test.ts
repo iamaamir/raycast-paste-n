@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { FAILURE_MESSAGES, ORDER_TITLES, PASTE_ORDER } from "../src/constants.ts";
+import { FAILURE_MESSAGES, ITEM_SEPARATOR, ORDER_TITLES, PASTE_ORDER } from "../src/constants.ts";
 import { getOrders } from "../src/helpers.ts";
 import { decodeSeparator, parsePasteOrder, pasteOrderOptions } from "../src/index.ts";
 
@@ -19,12 +19,13 @@ test("separator preference is optional text with no implicit separator", () => {
   assert.equal(preference.type, "textfield");
   assert.equal(preference.required, false);
   assert.equal(preference.default, undefined);
+  assert.equal(ITEM_SEPARATOR, "");
 });
 
 test("separator decoding preserves whitespace and supports explicit newline and backslash", () => {
-  assert.equal(decodeSeparator(undefined), undefined);
-  assert.equal(decodeSeparator(null), undefined);
-  assert.equal(decodeSeparator(42), undefined);
+  assert.equal(decodeSeparator(undefined), ITEM_SEPARATOR);
+  assert.equal(decodeSeparator(null), ITEM_SEPARATOR);
+  assert.equal(decodeSeparator(42), ITEM_SEPARATOR);
   assert.equal(decodeSeparator(""), "");
   assert.equal(decodeSeparator(" "), " ");
   assert.equal(decodeSeparator(" , "), " , ");
