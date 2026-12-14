@@ -58,6 +58,21 @@ If a selected item has no text representation, the operation stops before paste.
 - [ ] Test light and dark appearance.
 - [ ] Test multiple destination applications.
 
+## Store submission
+
+Use Raycast Window Capture in development mode with **Save to Metadata** enabled.
+
+- [ ] Capture count selection as `metadata/paste-n-1.png`.
+- [ ] Capture the order dropdown as `metadata/paste-n-2.png`.
+- [ ] Capture the extension preferences as `metadata/paste-n-3.png`.
+- [ ] Verify all images are 2000 × 1250 PNGs with the same theme and background, without other application content or sensitive data.
+- [ ] Run `npm ci` and `npm run check`.
+- [ ] Verify the distribution build in Raycast.
+- [ ] Run `npm run publish` to create the Store submission PR.
+
+Follow the [Raycast Store guidelines](https://developers.raycast.com/basics/prepare-an-extension-for-store).
+Keep the existing API pin unless Raycast requires an upgrade.
+
 ## References
 
 - [Clipboard API](https://developers.raycast.com/api-reference/clipboard)
