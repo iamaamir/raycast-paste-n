@@ -68,6 +68,14 @@
           "value": "newest-first"
         }
       ]
+    },
+    {
+      "name": "itemSeparator",
+      "title": "Item Separator",
+      "description": "Text inserted between items. Use \\n for a newline or \\\\ for a backslash. Leave empty for no separator.",
+      "type": "textfield",
+      "required": false,
+      "placeholder": "No separator"
     }
   ]
 }

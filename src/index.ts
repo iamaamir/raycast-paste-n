@@ -1,12 +1,15 @@
 import { MAX_HISTORY_ITEMS, type PasteOrder } from "./constants.ts";
 import { countsFor, failure, preparePaste } from "./helpers.ts";
-import type { ClipboardPort, PasteOperation, PasteResult } from "./types.ts";
+import type { ClipboardPort, PasteConfig, PasteOperation, PasteResult } from "./types.ts";
 
-export { parsePasteOrder, pasteOrderOptions } from "./helpers.ts";
+export { decodeSeparator, parsePasteOrder, pasteOrderOptions } from "./helpers.ts";
 export type { PasteOrder } from "./constants.ts";
-export type { ClipboardPort, PasteOperation, PasteResult } from "./types.ts";
+export type { ClipboardPort, PasteConfig, PasteFormat, PasteOperation, PasteResult } from "./types.ts";
 
-export function createPaste(clipboard: ClipboardPort, max = MAX_HISTORY_ITEMS): PasteOperation {
+export function createPaste(
+  clipboard: ClipboardPort,
+  { max = MAX_HISTORY_ITEMS, separator }: PasteConfig = {},
+): PasteOperation {
   const counts = Object.freeze(countsFor(max));
 
   async function pasteLast(count: number, order: PasteOrder): Promise<PasteResult> {
@@ -18,7 +21,7 @@ export function createPaste(clipboard: ClipboardPort, max = MAX_HISTORY_ITEMS): 
     const reads = await Promise.allSettled(
       Array.from({ length: count }, async (_, offset) => clipboard.readText(offset)),
     );
-    const prepared = preparePaste(reads, order);
+    const prepared = preparePaste(reads, { order, separator });
     if (!prepared.ok) return prepared;
 
     try {

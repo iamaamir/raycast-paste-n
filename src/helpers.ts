@@ -6,7 +6,7 @@ import {
   PASTE_ORDER,
   type PasteOrder,
 } from "./constants.ts";
-import type { PasteFailureReason, PreparedPaste, TextRead } from "./types.ts";
+import type { PasteFailureReason, PasteFormat, PreparedPaste, TextRead } from "./types.ts";
 
 function isValidCount(count: number): boolean {
   return Number.isSafeInteger(count) && count >= MIN_PASTE_COUNT && count <= MAX_HISTORY_ITEMS;
@@ -38,12 +38,20 @@ export function pasteOrderOptions(defaultOrder: PasteOrder): {
   }));
 }
 
-export function composeText(newestFirst: readonly string[], order: PasteOrder): string {
+export function decodeSeparator(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  return value.replace(/\\[\\n]/g, (escape) => (escape === "\\n" ? "\n" : "\\"));
+}
+
+export function composeText(
+  items: readonly string[],
+  { order, separator = ITEM_SEPARATOR }: PasteFormat,
+): string {
   switch (order) {
     case PASTE_ORDER.NEWEST_FIRST:
-      return newestFirst.join(ITEM_SEPARATOR);
+      return items.join(separator);
     case PASTE_ORDER.OLDEST_FIRST:
-      return [...newestFirst].reverse().join(ITEM_SEPARATOR);
+      return [...items].reverse().join(separator);
   }
 }
 
@@ -59,7 +67,7 @@ function isText(item: unknown): item is string {
   return typeof item === "string";
 }
 
-export function preparePaste(reads: readonly TextRead[], order: PasteOrder): PreparedPaste {
+export function preparePaste(reads: readonly TextRead[], format: PasteFormat): PreparedPaste {
   if (!reads.every(isFulfilledRead)) {
     return failure("read-failed");
   }
@@ -69,5 +77,5 @@ export function preparePaste(reads: readonly TextRead[], order: PasteOrder): Pre
     return failure("unavailable");
   }
 
-  return { ok: true, text: composeText(items, order) };
+  return { ok: true, text: composeText(items, format) };
 }

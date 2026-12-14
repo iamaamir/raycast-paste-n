@@ -39,12 +39,17 @@ Raycast controls temporary changes to the system clipboard and history records.
 Verify clipboard and history preservation in the native application.
 
 The text transformation preserves whitespace, duplicate items and line breaks.
+The separator is optional and defaults to an empty string. The command reads and
+decodes the separator preference once when it opens. The factory binds it with
+the history limit; the paste operation still takes only count and order.
 If a selected item has no text representation, the operation stops before paste.
 
 ## Manual verification
 
 - [ ] Paste all supported counts in both orders.
 - [ ] Verify saved preferences and temporary overrides.
+- [ ] Verify empty, space, custom text, `\n` and `\\` separators in both orders.
+- [ ] Change the separator, reopen the command, and verify the new value.
 - [ ] Verify keyboard navigation.
 - [ ] Verify clipboard and history preservation.
 - [ ] Test invalid inputs and failure recovery.
