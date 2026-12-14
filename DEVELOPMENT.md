@@ -40,8 +40,9 @@ Verify clipboard and history preservation in the native application.
 
 The text transformation preserves whitespace, duplicate items and line breaks.
 The separator is optional and defaults to an empty string. The command reads and
-decodes the separator preference once when it opens. The factory binds it with
-the history limit; the paste operation still takes only count and order.
+decodes preferences during render, without storing settings in React state.
+The factory binds the separator and history limit; the paste operation still
+takes only count and order.
 If a selected item has no text representation, the operation stops before paste.
 
 ## Manual verification

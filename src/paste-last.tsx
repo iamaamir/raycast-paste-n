@@ -33,8 +33,8 @@ function getPasteSettings() {
 }
 
 export default function PasteLast() {
-  const [{ defaultOrder, separator }] = useState(getPasteSettings);
-  const [{ counts, pasteLast }] = useState(() => createPaste(clipboard, { separator }));
+  const { defaultOrder, separator } = getPasteSettings();
+  const { counts, pasteLast } = createPaste(clipboard, { separator });
   const [order, setOrder] = useState(defaultOrder);
   // A synchronous guard prevents duplicate effects before React renders the loading state.
   const inFlight = useRef(false);
